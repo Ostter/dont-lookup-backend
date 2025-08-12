@@ -5,10 +5,17 @@ import routes from "./routes.js";
 
 const app = express();
 
-// middleware 
-// CORS configuration to allow only localhost:3000
 const corsOptions = {
-  origin: "http://localhost:3000",
+  origin: (origin, callback) => {
+    if (!origin ||
+        origin === "http://localhost:3000" ||
+        origin === "https://dont-lookup-frontend-610bf8bee294.herokuapp.com" ||
+        origin === "https://dont-lookup-frontend.netlify.app") {
+      callback(null, true);
+    } else {
+      callback(new Error("Not allowed by CORS"))
+    }
+  },
   methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
   allowedHeaders: ["Content-Type", "Authorization"],
 };
@@ -33,5 +40,3 @@ initializeApp().catch(error => {
   console.error("Failed to initialize the application:", error);
   process.exit(1);
 });
-
-export default app;
